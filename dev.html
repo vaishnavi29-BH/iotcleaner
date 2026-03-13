@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Solar Cleaning Monitoring</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+        }
+
+        /* HEADER */
+
+        .header {
+            margin-top: 10px;
+        }
+
+        .logo {
+            width: 90px;
+        }
+
+        h1 {
+            color: #00ffd5;
+            margin-top: 5px;
+        }
+
+        /* DASHBOARD CARD */
+
+        .dashboard {
+            background: white;
+            color: black;
+            width: 420px;
+            margin: auto;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            border-bottom: 1px solid #ddd;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        /* STATUS DOT */
+
+        .status {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .green {
+            background: #00ff00;
+        }
+
+        .red {
+            background: #ff0000;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #ddd;
+        }
+
+        .footer b {
+            color: #00ffd5;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="header">
+
+        <img class="logo" src="https://www.coemalkapur.ac.in/landpage-img/logo-college.png">
+
+        <h1>Solar Cleaning Monitoring System</h1>
+
+    </div>
+
+
+    <div class="dashboard">
+
+        <table>
+
+            <tr>
+                <td>Temperature</td>
+                <td id="temp">--</td>
+            </tr>
+
+            <tr>
+                <td>Humidity</td>
+                <td id="hum">--</td>
+            </tr>
+
+            <tr>
+                <td>Voltage</td>
+                <td id="volt">--</td>
+            </tr>
+
+            <tr>
+                <td>Current</td>
+                <td id="curr">--</td>
+            </tr>
+
+            <tr>
+                <td>Power</td>
+                <td id="power">--</td>
+            </tr>
+
+            <tr>
+                <td>Moisture</td>
+                <td id="moist">--</td>
+            </tr>
+
+            <tr>
+                <td>Rain</td>
+                <td><span id="rain" class="status red"></span></td>
+            </tr>
+
+            <tr>
+                <td>Day / Night</td>
+                <td><span id="day" class="status red"></span></td>
+            </tr>
+
+            <tr>
+                <td>Pump</td>
+                <td id="pump">--</td>
+            </tr>
+
+            <tr>
+                <td>Cleaner</td>
+                <td id="cleaner">--</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+
+    <div class="footer">
+
+        <p><b>College :</b> College of Engineering, Malkapur</p>
+
+        <p><b>Department :</b> Electrical Engineering</p>
+
+        <p><b>Guided By :</b> Prof. __________</p>
+
+        <p><b>Submitted By :</b> Asmit Badhe</p>
+
+    </div>
+
+
+    <script>
+
+        const api = "http://10.181.229.202/data";
+
+        async function update() {
+
+            try {
+
+                const response = await fetch(api + "?t=" + Date.now(), { cache: "no-store" });
+                const data = await response.json();
+
+                document.getElementById("temp").innerText = data.Temperature + " °C";
+                document.getElementById("hum").innerText = data.Humidity + " %";
+                document.getElementById("volt").innerText = data.Voltage + " V";
+                document.getElementById("curr").innerText = data.Current + " A";
+                document.getElementById("power").innerText = data.Power + " W";
+                document.getElementById("moist").innerText = data.Moisture;
+
+                document.getElementById("pump").innerText = data.Pump ? "ON" : "OFF";
+                document.getElementById("cleaner").innerText = data.Cleaner ? "ON" : "OFF";
+
+                document.getElementById("rain").className = "status " + (data.Rain ? "green" : "red");
+                document.getElementById("day").className = "status " + (data.DayNight ? "green" : "red");
+
+            }
+
+            catch (e) {
+                console.log("Waiting for ESP...");
+            }
+
+        }
+
+        /* FAST AUTO REFRESH */
+
+        setInterval(update, 500);
+
+        /* FIRST LOAD */
+
+        update();
+
+    </script>
+
+</body>
+
+</html>
